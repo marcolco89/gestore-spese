@@ -3666,7 +3666,7 @@ function App() {
                                     React.createElement("span", { style: { color: rispPct >= 18 ? '#0F6E56' : '#a32d2d', fontSize: 10 } }, "(ideale 20%)")))));
                     })),
                 regaliTable(regaliAnnualeRows, 'Anno', r => Number(r.label), r => null),
-                regaliPersoneBlock())) : (React.createElement(React.Fragment, null,
+                profile === 'marco' && regaliPersoneBlock())) : (React.createElement(React.Fragment, null,
                 React.createElement(YearSelector, { year: curYearA, setYear: (y) => { setYearAndamenti(y); setDashMonth(''); }, allYears: allYears, accentColor: th.accent }),
                 React.createElement("div", { style: S.kpiGrid, className: 'rsp-kpi' },
                     React.createElement(KpiCard, { variant: "media", label: "Entrate medie/mese", value: '€ ' + fmt(avgIY), color: "#085041", bg: "#E1F5EE" }),
