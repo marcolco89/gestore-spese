@@ -1703,18 +1703,7 @@ function App() {
             return showToast('Inserisci la descrizione');
         if (!ef.cat)
             return showToast('Seleziona una categoria');
-        if (                  ef.cat === 'Viaggi' && React.createElement('div',{style:{...S.fg,...S.full,background:'#f3f0ff',padding:12,borderRadius:12}},
-                      React.createElement('label',{style:S.lbl},'Viaggio'),
-                      React.createElement('select',{style:S.sel,value:ef.tripId || '',onChange:e=>setEf(p=>({...p,tripId:e.target.value}))},
-                          React.createElement('option',{value:''},'— Seleziona viaggio —'),
-                          viaggi.map(v=>React.createElement('option',{key:v.id,value:v.id},v.meta+' ('+(v.partenza || 'data non definita')+')'))),
-                      viaggi.length === 0 && React.createElement('div',{style:{fontSize:12,color:'#a32d2d'}},'Crea prima un viaggio nel tab Viaggi.'),
-                      React.createElement('label',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,marginTop:10}},
-                          React.createElement('input',{type:'checkbox',checked:!!ef.tripPersonal,onChange:e=>setEf(p=>({...p,tripPersonal:e.target.checked}))}),'Spesa personale'),
-                      React.createElement('label',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,marginTop:8}},
-                          React.createElement('input',{type:'checkbox',checked:!!ef.tripAdvance,onChange:e=>setEf(p=>({...p,tripAdvance:e.target.checked}))}),'Da saldare in anticipo'),
-                      React.createElement('div',{style:{fontSize:11,color:'#777',marginTop:8}},'L’anticipo viene contabilizzato nel mese della spesa se precedente al viaggio. Il dettaglio resta in Viaggi.')),
-                  ef.cat === 'Regali' && !ef.regaloSub)
+        if (ef.cat === 'Regali' && !ef.regaloSub)
             return showToast('Seleziona la sottocategoria del regalo');
         const _sub = ef.cat === 'Regali' ? { sub: ef.regaloSub } : {};
         const usaBP = (ef.cat === 'Spesa alimentare' || ef.cat === 'Pasti fuori') && parseFloat(ef.bpNum) > 0;
@@ -2058,6 +2047,17 @@ function App() {
                         React.createElement("select", { style: { ...S.sel, flex: 1 }, value: ef.cat, onChange: e => setEf(p => ({ ...p, cat: e.target.value, bpNum: '', bpVal: bpDefault, veicoloBenzina: '' })) },
                             React.createElement("option", { value: "" }, "\u2014 Seleziona \u2014"),
                             CATS.map(c => React.createElement("option", { key: c, value: c }, catLabel(c)))))),
+                ef.cat === 'Viaggi' && React.createElement('div',{style:{...S.fg,...S.full,background:'#f3f0ff',padding:12,borderRadius:12}},
+                      React.createElement('label',{style:S.lbl},'Viaggio'),
+                      React.createElement('select',{style:S.sel,value:ef.tripId || '',onChange:e=>setEf(p=>({...p,tripId:e.target.value}))},
+                          React.createElement('option',{value:''},'— Seleziona viaggio —'),
+                          viaggi.map(v=>React.createElement('option',{key:v.id,value:v.id},v.meta+' ('+(v.partenza || 'data non definita')+')'))),
+                      viaggi.length === 0 && React.createElement('div',{style:{fontSize:12,color:'#a32d2d'}},'Crea prima un viaggio nel tab Viaggi.'),
+                      React.createElement('label',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,marginTop:10}},
+                          React.createElement('input',{type:'checkbox',checked:!!ef.tripPersonal,onChange:e=>setEf(p=>({...p,tripPersonal:e.target.checked}))}),'Spesa personale'),
+                      React.createElement('label',{style:{display:'flex',gap:8,alignItems:'center',fontSize:13,marginTop:8}},
+                          React.createElement('input',{type:'checkbox',checked:!!ef.tripAdvance,onChange:e=>setEf(p=>({...p,tripAdvance:e.target.checked}))}),'Da saldare in anticipo'),
+                      React.createElement('div',{style:{fontSize:11,color:'#777',marginTop:8}},'L’anticipo viene contabilizzato nel mese della spesa se precedente al viaggio. Il dettaglio resta in Viaggi.')),
                 ef.cat === 'Regali' && (React.createElement("div", { style: { ...S.fg, ...S.full } },
                     React.createElement("label", { style: S.lbl }, "Sottocategoria regalo"),
                     React.createElement("select", { style: S.sel, value: ef.regaloSub || '', onChange: e => setEf(p => ({ ...p, regaloSub: e.target.value })) },
@@ -5124,8 +5124,14 @@ function App() {
                         persA += imp;
                 }
                 else {
-                    // Spesa condivisa
+                    // Spesa condivisa: le quote ancora aperte entrano nel saldo.
                     totCondivise += imp;
+                    if (!s.anticipo && !s.saldato) {
+                        if (s.chi === 'marco') pagatoM += imp;
+                        else pagatoA += imp;
+                        quotaNettoM += imp / 2;
+                        quotaNettoA += imp / 2;
+                    }
                 }
             });
             const quotaCondivisa = totCondivise / 2;
